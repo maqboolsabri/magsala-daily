@@ -1,0 +1,1469 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daily Entry, Kharcha & Khaata</title>
+  <style>
+    body { font-family: Consolas, monospace; background: #181a1f; color: #e6edf3; padding: 24px; max-width: 1420px; margin: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #30363d; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn { padding: 9px 13px; border: 1px solid #30363d; background: #22262e; color: #e6edf3; border-radius: 8px 8px 0 0; cursor: pointer; font-weight: 700; font-family: inherit; font-size: 12px; }
+    .tab-btn.active { background: #2f81f7; border-color: #2f81f7; color: #fff; }
+    .filter-bar { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; font-size: 13px; color: #c9d1d9; flex-wrap: wrap; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .controls { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+    button { padding: 9px 13px; border: 0; border-radius: 6px; cursor: pointer; font-weight: 600; font-family: inherit; }
+    .primary { background: #2f81f7; color: #fff; }
+    .success { background: #238636; color: #fff; }
+    .whatsapp { background: #1f6feb; color: #fff; border: 1px solid #3fb950; }
+    .secondary { background: #30363d; color: #e6edf3; }
+    .warn { background: #9e6a03; color: #fff; }
+    .danger { background: #da3633; color: #fff; margin-left: auto; }
+    .toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #c9d1d9; background: #22262e; padding: 8px 10px; border-radius: 6px; border: 1px solid #30363d; }
+    .summary-cards { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card { background: #22262e; border: 1px solid #30363d; border-radius: 8px; padding: 10px 16px; min-width: 165px; }
+    .card-label { font-size: 12px; color: #8b949e; }
+    .card-val { font-size: 20px; font-weight: 700; color: #7ee787; margin-top: 4px; }
+    .card-val.exp { color: #ff7b72; }
+    .sms-box { background: #22262e; border: 1px solid #30363d; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+    .sms-box textarea { width: 100%; height: 74px; background: #0d1117; color: #e6edf3; border: 1px solid #444c56; border-radius: 6px; padding: 8px; box-sizing: border-box; font-family: inherit; }
+    table { width: 100%; border-collapse: collapse; background: #22262e; border-radius: 8px; overflow: hidden; }
+    th, td { border: 1px solid #30363d; padding: 7px; text-align: center; }
+    th { background: #161b22; font-size: 12px; }
+    input, select { padding: 6px; background: #0d1117; color: #fff; border: 1px solid #444c56; border-radius: 4px; font-family: inherit; }
+    input[type="number"] { width: 86px; text-align: right; }
+    input[type="date"] { width: 128px; text-align: center; }
+    .wa-phone { width: 155px; }
+    .edesc, .kdesc { width: 200px; }
+    .einv, .kinv { width: 105px; }
+    .enote { width: 145px; }
+    .lname { width: 150px; }
+    .lnote { width: 185px; }
+    .proof-wrap { display: flex; flex-direction: column; gap: 4px; align-items: center; min-width: 150px; }
+    .proof-name { font-size: 11px; color: #8b949e; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .proof-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .proof-thumb { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; border: 1px solid #444c56; cursor: pointer; }
+    .link-btn { background: transparent; color: #58a6ff; padding: 2px 6px; font-size: 11px; text-decoration: underline; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #2f81f7; box-shadow: 0 0 0 2px rgba(47,129,247,0.3); }
+    .total-cell { font-weight: 700; color: #7ee787; }
+    .debit-cell { font-weight: 700; color: #ff7b72; }
+    .grand-row { background: #161b22; font-weight: 700; }
+    .status { font-size: 12px; color: #8b949e; margin-top: 8px; }
+    .history-box { margin-top: 14px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; max-height: 170px; overflow: auto; font-size: 12px; }
+    .hist-item { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #21262d; }
+    .hist-item:last-child { border-bottom: 0; }
+    #preview { width: 100%; height: 190px; margin-top: 12px; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; padding: 12px; border-radius: 8px; box-sizing: border-box; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+    .modal.open { display: flex; }
+    .modal-card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; max-width: 900px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #30363d; font-size: 13px; }
+    .modal-body { padding: 12px; overflow: auto; text-align: center; }
+    .modal-body img { max-width: 100%; max-height: 75vh; border-radius: 6px; }
+    .modal-body iframe { width: 100%; height: 75vh; border: 0; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="entryTab">Daily Entry</button>
+      <button class="tab-btn" data-tab="kharchaTab">Kharcha (Expenses)</button>
+      <button class="tab-btn" data-tab="khaata_abdul_malik">ABDUL MALIK</button>
+      <button class="tab-btn" data-tab="khaata_abu_yousaf">ABU YOUSAF(الحب)</button>
+      <button class="tab-btn" data-tab="khaata_adil_abu_yousaf">ADIL ABU YOUSAF</button>
+      <button class="tab-btn" data-tab="khaata_ahmad">AHMAD(حب)</button>
+      <button class="tab-btn" data-tab="khaata_gaz_alsendhi">GAZ ALSENDHI</button>
+      <button class="tab-btn" data-tab="labourTab">LABOUR ADVANCE / SALARY</button>
+    </div>
+    <div class="filter-bar">
+      <button class="primary" id="backupExportBtn" title="Download full JSON backup of all tabs">1-Click Full Backup</button>
+      <button class="secondary" id="backupImportBtn" title="Restore from a JSON backup file">Restore Backup</button>
+      <input type="file" id="backupFileInput" accept="application/json,.json" style="display:none;">
+      <label for="monthFilter">Month:</label>
+      <select id="monthFilter">
+        <option value="ALL">All Months</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TAB 1: DAILY ENTRY -->
+  <div id="entryTab" class="panel active">
+    <h2>Daily Entry (Workshop Cash/Shabka + Magsala Cash/Shabka)</h2>
+
+    <div class="summary-cards">
+      <div class="card"><div class="card-label">Total Cash (W + M)</div><div class="card-val" id="cardCashTotal">0</div></div>
+      <div class="card"><div class="card-label">Total Shabka (W + M)</div><div class="card-val" id="cardShabkaTotal">0</div></div>
+      <div class="card"><div class="card-label">Grand Total</div><div class="card-val" id="cardGrandTotal">0</div></div>
+      <div class="card"><div class="card-label">Total Kharcha</div><div class="card-val exp" id="cardKharchaTotal">0</div></div>
+      <div class="card"><div class="card-label">Net Profit (Income - Kharcha)</div><div class="card-val" id="cardNetTotal">0</div></div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="addBtn">+ Next Day (Alt+N)</button>
+      <button class="warn" id="undoBtn">Undo Last Edit (Ctrl+Z)</button>
+      <button class="secondary" id="copyBtn">Copy Notepad Format</button>
+      <button class="success" id="csvBtn">Export CSV (Excel)</button>
+      <button class="secondary" id="restoreBtn">Load 18-25 Oct Data</button>
+      <label class="toggle"><input type="checkbox" id="autoCsvToggle"> Auto-CSV on Alt+N</label>
+      <button class="danger" id="clearBtn">Clear All</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Workshop Cash</th>
+          <th>Workshop Shabka</th>
+          <th>Magsala Cash</th>
+          <th>Magsala Shabka</th>
+          <th>Workshop Total</th>
+          <th>Magsala Total</th>
+          <th>Grand Total</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+      <tfoot>
+        <tr class="grand-row">
+          <td>TOTAL</td>
+          <td id="sumWC">0</td>
+          <td id="sumWS">0</td>
+          <td id="sumMC">0</td>
+          <td id="sumMS">0</td>
+          <td id="sumWT" class="total-cell">0</td>
+          <td id="sumMT" class="total-cell">0</td>
+          <td id="sumGT" class="total-cell">0</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="status" id="statusMsg">Ready.</div>
+    <div class="history-box" id="historyBox"><strong>Edit History (Recent Changes)</strong></div>
+    <textarea id="preview" readonly></textarea>
+  </div>
+
+  <!-- TAB 2: KHARCHA -->
+  <div id="kharchaTab" class="panel">
+    <h2>Kharcha (Daily Expenses)</h2>
+
+    <div class="summary-cards">
+      <div class="card"><div class="card-label">Kharcha Cash</div><div class="card-val exp" id="expCashSum">0</div></div>
+      <div class="card"><div class="card-label">Kharcha Shabka</div><div class="card-val exp" id="expShabkaSum">0</div></div>
+      <div class="card"><div class="card-label">Total Kharcha</div><div class="card-val exp" id="expTotalSum">0</div></div>
+      <div class="card"><div class="card-label">Month Net Profit</div><div class="card-val" id="expNetProfit">0</div></div>
+    </div>
+
+    <div class="sms-box">
+      <div style="font-size:12px;color:#c9d1d9;margin-bottom:6px;"><strong>Auto-Fill from Bank SMS / Text</strong> (paste SMS here, then click Parse & Add Row)</div>
+      <textarea id="smsInput" placeholder="Example: Purchase of SAR 145.00 at Al Rajhi / Spare Parts on 29/12/2026"></textarea>
+      <div class="controls" style="margin-top:8px;margin-bottom:0;">
+        <button class="primary" id="parseSmsBtn">Parse SMS & Add Row</button>
+        <button class="secondary" id="clearSmsBtn">Clear SMS</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="addExpBtn">+ Add Kharcha</button>
+      <button class="success" id="expCsvBtn">Export Kharcha CSV</button>
+      <button class="danger" id="clearExpBtn">Clear Kharcha</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Section</th>
+          <th>Description</th>
+          <th>Receipt / Invoice #</th>
+          <th>Payment Note</th>
+          <th>Pic / Bank PDF</th>
+          <th>Cash</th>
+          <th>Shabka</th>
+          <th>Row Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="expRows"></tbody>
+      <tfoot>
+        <tr class="grand-row">
+          <td colspan="6">TOTAL KHARCHA</td>
+          <td id="expFootCash">0</td>
+          <td id="expFootShabka">0</td>
+          <td id="expFootTotal" class="total-cell">0</td>
+          <td>-</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="status" id="expStatusMsg">Tip: Small pics (JPG/PNG) preview inside browser; large bank PDFs save name/reference safely (or keep a Proofs folder next to this HTML).</div>
+  </div>
+
+  <!-- KHAATA TABS CONTAINER -->
+  <div id="khaataPanelsContainer"></div>
+
+  <!-- LABOUR ADVANCE / SALARY TAB -->
+  <div id="labourTab" class="panel">
+    <h2>Labour Advance / Udhar & Salary Deduction</h2>
+
+    <div class="summary-cards">
+      <div class="card"><div class="card-label">Total Advance / Udhar</div><div class="card-val exp" id="labAdvSum">0</div></div>
+      <div class="card"><div class="card-label">Total Salary Cut (Deducted)</div><div class="card-val" id="labCutSum">0</div></div>
+      <div class="card"><div class="card-label">Pending Udhar (All Labour)</div><div class="card-val exp" id="labPendingSum">0</div></div>
+      <div class="card"><div class="card-label">Salary Paid (Cash)</div><div class="card-val" id="labPaidSum">0</div></div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="addLabBtn">+ Add Labour Entry</button>
+      <label class="toggle">
+        Labour Filter:
+        <select id="labourFilter">
+          <option value="ALL">All Labour</option>
+        </select>
+      </label>
+      <button class="success" id="labCsvBtn">Export Labour CSV</button>
+      <button class="danger" id="clearLabBtn">Clear Labour Records</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Labour Name</th>
+          <th>Type</th>
+          <th>Yaad-dahani / Note</th>
+          <th>Reminder Date</th>
+          <th>Advance / Udhar (+)</th>
+          <th>Salary Cut (-)</th>
+          <th>Salary Paid</th>
+          <th>Labour Pending Balance</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="labRows"></tbody>
+      <tfoot>
+        <tr class="grand-row">
+          <td colspan="5">TOTAL</td>
+          <td id="labFootAdv" class="debit-cell">0</td>
+          <td id="labFootCut" class="total-cell">0</td>
+          <td id="labFootPaid" class="total-cell">0</td>
+          <td id="labFootBal" class="debit-cell">0</td>
+          <td>-</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="status" id="labStatusMsg">Har labour ka Advance (+) aur Salary Cut (-) ka balance khud calculate hota hai.</div>
+  </div>
+
+  <div id="proofModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="modalTitle">Proof Preview</span>
+        <button class="secondary" id="closeModalBtn">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const ENTRY_KEY = "workshop_magsala_daily_v5";
+    const EXP_KEY = "workshop_magsala_kharcha_v1";
+    const HIST_KEY = "workshop_magsala_history_v1";
+    const LAB_KEY = "workshop_magsala_labour_v1";
+    const WA_PHONE_KEY = "workshop_magsala_khaata_phones_v1";
+    const MAX_EMBED_BYTES = 900 * 1024;
+
+    const KHAATA_ACCOUNTS = [
+      { id: "khaata_abdul_malik", label: "ABDUL MALIK", key: "khaata_abdul_malik_v1", slug: "abdul-malik" },
+      { id: "khaata_abu_yousaf", label: "ABU YOUSAF(الحب)", key: "khaata_abu_yousaf_v1", slug: "abu-yousaf" },
+      { id: "khaata_adil_abu_yousaf", label: "ADIL ABU YOUSAF", key: "khaata_adil_abu_yousaf_v1", slug: "adil-abu-yousaf" },
+      { id: "khaata_ahmad", label: "AHMAD(حب)", key: "khaata_ahmad_v1", slug: "ahmad" },
+      { id: "khaata_gaz_alsendhi", label: "GAZ ALSENDHI", key: "khaata_gaz_alsendhi_v1", slug: "gaz-alsendhi" }
+    ];
+
+    const rowsEl = document.getElementById("rows");
+    const previewEl = document.getElementById("preview");
+    const statusMsg = document.getElementById("statusMsg");
+    const expStatusMsg = document.getElementById("expStatusMsg");
+    const historyBox = document.getElementById("historyBox");
+    const expRowsEl = document.getElementById("expRows");
+    const labRowsEl = document.getElementById("labRows");
+    const labourFilterEl = document.getElementById("labourFilter");
+    const monthFilterEl = document.getElementById("monthFilter");
+    const proofModal = document.getElementById("proofModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const smsInput = document.getElementById("smsInput");
+    const khaataPanelsContainer = document.getElementById("khaataPanelsContainer");
+    const backupFileInput = document.getElementById("backupFileInput");
+
+    const SAMPLE_DATA = [
+      { date: "18/10/2026", wc: 110, ws: 215, mc: 60,  ms: 110 },
+      { date: "19/10/2026", wc: 285, ws: 15,  mc: 40,  ms: 185 },
+      { date: "20/10/2026", wc: 0,   ws: 0,   mc: 200, ms: 200 },
+      { date: "21/10/2026", wc: 890, ws: 370, mc: 85,  ms: 140 },
+      { date: "22/10/2026", wc: 890, ws: 5,   mc: 45,  ms: 145 },
+      { date: "23/10/2026", wc: 0,   ws: 5,   mc: 105, ms: 120 },
+      { date: "24/10/2026", wc: 160, ws: 670, mc: 45,  ms: 125 },
+      { date: "25/10/2026", wc: 55,  ws: 65,  mc: 85,  ms: 250 }
+    ];
+
+    let historyStack = [];
+    let beforeFocusVal = null;
+
+    function getAllStorageKeys() {
+      return [
+        ENTRY_KEY,
+        EXP_KEY,
+        HIST_KEY,
+        LAB_KEY,
+        WA_PHONE_KEY,
+        ...KHAATA_ACCOUNTS.map(a => a.key)
+      ];
+    }
+
+    function loadKhaataPhones() {
+      try {
+        const raw = localStorage.getItem(WA_PHONE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveKhaataPhone(acc, phone) {
+      const phones = loadKhaataPhones();
+      phones[acc.id] = String(phone || "").trim();
+      try { localStorage.setItem(WA_PHONE_KEY, JSON.stringify(phones)); } catch (e) {}
+    }
+
+    function normalizeWhatsAppPhone(raw) {
+      const digits = String(raw || "").replace(/\D+/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00")) return digits.slice(2);
+      return digits;
+    }
+
+    function buildKhaataStatementText(acc) {
+      const tbody = document.getElementById(`${acc.id}_rows`);
+      const scope = monthFilterEl.value === "ALL" ? "All Months" : monthFilterEl.value;
+      const lines = [`*Khaata — ${acc.label}* (${scope})`];
+      let visibleCount = 0;
+
+      [...tbody.querySelectorAll("tr")].forEach(tr => {
+        if (tr.style.display === "none") return;
+        visibleCount++;
+        const d = isoToDdmmyyyy(tr.querySelector(".kd").value);
+        const desc = tr.querySelector(".kdesc").value.trim() || "-";
+        const ref = tr.querySelector(".kinv").value.trim();
+        const dr = +tr.querySelector(".kdr").value || 0;
+        const cr = +tr.querySelector(".kcr").value || 0;
+        const bal = tr.querySelector(".kbal").textContent;
+        lines.push(`• ${d}: ${desc}${ref ? ` [#${ref}]` : ""} | Udhar ${dr} | Jama ${cr} | Bal ${bal}`);
+      });
+
+      if (!visibleCount) lines.push("• No entries in selected filter.");
+
+      const drTotal = document.getElementById(`${acc.id}_footDebit`).textContent;
+      const crTotal = document.getElementById(`${acc.id}_footCredit`).textContent;
+      const balTotal = document.getElementById(`${acc.id}_footBal`).textContent;
+
+      lines.push("");
+      lines.push(`Total Udhar: *${drTotal}*`);
+      lines.push(`Total Jama: *${crTotal}*`);
+      lines.push(`Remaining Balance: *${balTotal}*`);
+      return lines.join("\n");
+    }
+
+    function copyTextToClipboard(text, statusEl, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          statusEl.textContent = okMsg;
+        }).catch(() => {
+          fallbackCopy(text, statusEl, okMsg);
+        });
+      } else {
+        fallbackCopy(text, statusEl, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, statusEl, okMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      statusEl.textContent = okMsg;
+    }
+
+    function exportFullBackup() {
+      saveEntryData();
+      saveExpData();
+      saveLabourData();
+      KHAATA_ACCOUNTS.forEach(saveKhaataData);
+
+      const payload = {
+        app: "daily-entry-khaata-backup",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {}
+      };
+
+      getAllStorageKeys().forEach(k => {
+        try {
+          const raw = localStorage.getItem(k);
+          payload.data[k] = raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          payload.data[k] = null;
+        }
+      });
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `workshop-magsala-full-backup-${stamp}.json`;
+      a.click();
+      statusMsg.textContent = `Full JSON backup downloaded (${stamp}).`;
+    }
+
+    function restoreFullBackupFromObject(payload) {
+      const store = payload?.data && typeof payload.data === "object" ? payload.data : payload;
+      if (!store || typeof store !== "object") {
+        alert("Invalid backup JSON file.");
+        return;
+      }
+
+      getAllStorageKeys().forEach(k => {
+        if (Object.prototype.hasOwnProperty.call(store, k) && store[k] !== null && store[k] !== undefined) {
+          try {
+            localStorage.setItem(k, JSON.stringify(store[k]));
+          } catch (e) {}
+        }
+      });
+
+      location.reload();
+    }
+
+    document.getElementById("backupExportBtn").onclick = exportFullBackup;
+    document.getElementById("backupImportBtn").onclick = () => backupFileInput.click();
+    backupFileInput.addEventListener("change", () => {
+      const file = backupFileInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!confirm("Restore backup? Current browser data for these tabs will be replaced.")) return;
+          restoreFullBackupFromObject(parsed);
+        } catch (e) {
+          alert("Could not read JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+      backupFileInput.value = "";
+    });
+
+    document.getElementById("closeModalBtn").onclick = () => {
+      proofModal.classList.remove("open");
+      modalBody.innerHTML = "";
+    };
+    proofModal.addEventListener("click", e => {
+      if (e.target === proofModal) document.getElementById("closeModalBtn").click();
+    });
+
+    function openProofModal(proof) {
+      if (!proof || !proof.dataUrl) return;
+      modalTitle.textContent = proof.name || "Proof Preview";
+      if ((proof.type || "").startsWith("image/")) {
+        modalBody.innerHTML = `<img src="${proof.dataUrl}" alt="${proof.name || "Proof"}">`;
+      } else {
+        modalBody.innerHTML = `<iframe src="${proof.dataUrl}"></iframe>`;
+      }
+      proofModal.classList.add("open");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function fmtDate(d) {
+      return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
+    }
+
+    function ddmmyyyyToIso(dateStr) {
+      const m = String(dateStr || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!m) return "2026-12-31";
+      return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+    }
+
+    function isoToDdmmyyyy(isoStr) {
+      const m = String(isoStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return "31/12/2026";
+      return `${m[3]}/${m[2]}/${m[1]}`;
+    }
+
+    function extractMonthKey(dateStr) {
+      const s = String(dateStr || "").trim();
+      let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) return `${m[2].padStart(2, "0")}/${m[3]}`;
+      m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return `${m[2]}/${m[1]}`;
+      return "";
+    }
+
+    function matchesSelectedMonth(dateStr) {
+      const sel = monthFilterEl.value;
+      if (sel === "ALL") return true;
+      return extractMonthKey(dateStr) === sel;
+    }
+
+    function refreshMonthOptions() {
+      const prev = monthFilterEl.value || "ALL";
+      const keys = new Set();
+
+      [...rowsEl.querySelectorAll("tr")].forEach(tr => {
+        const k = extractMonthKey(tr.querySelector(".d").textContent);
+        if (k) keys.add(k);
+      });
+      [...expRowsEl.querySelectorAll("tr")].forEach(tr => {
+        const k = extractMonthKey(tr.querySelector(".ed").value);
+        if (k) keys.add(k);
+      });
+      KHAATA_ACCOUNTS.forEach(acc => {
+        const tbody = document.getElementById(`${acc.id}_rows`);
+        if (!tbody) return;
+        [...tbody.querySelectorAll("tr")].forEach(tr => {
+          const k = extractMonthKey(tr.querySelector(".kd").value);
+          if (k) keys.add(k);
+        });
+      });
+      [...labRowsEl.querySelectorAll("tr")].forEach(tr => {
+        const k = extractMonthKey(tr.querySelector(".ld").value);
+        if (k) keys.add(k);
+      });
+
+      const sorted = [...keys].sort((a, b) => {
+        const [ma, ya] = a.split("/").map(Number);
+        const [mb, yb] = b.split("/").map(Number);
+        return (yb - ya) || (mb - ma);
+      });
+
+      monthFilterEl.innerHTML = `<option value="ALL">All Months</option>` +
+        sorted.map(k => `<option value="${k}">${k}</option>`).join("");
+
+      monthFilterEl.value = sorted.includes(prev) ? prev : "ALL";
+    }
+
+    function getNextDateStr() {
+      const dates = [...rowsEl.querySelectorAll(".d")].map(td => td.textContent.trim());
+      if (!dates.length) return "26/10/2026";
+      const [dd, mm, yyyy] = dates[dates.length - 1].split("/").map(Number);
+      return fmtDate(new Date(yyyy, mm - 1, dd + 1));
+    }
+
+    function pushHistory(note, snapshot) {
+      historyStack.unshift({
+        time: new Date().toLocaleTimeString(),
+        note,
+        snapshot: JSON.parse(JSON.stringify(snapshot))
+      });
+      historyStack = historyStack.slice(0, 25);
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(historyStack)); } catch (e) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const items = historyStack.map((h, i) => `
+        <div class="hist-item">
+          <span>[${h.time}] ${h.note}</span>
+          <button class="secondary" onclick="restoreSnapshot(${i})">Restore</button>
+        </div>
+      `).join("");
+      historyBox.innerHTML = `<strong>Edit History (Recent Changes)</strong>` + (items || `<div class="hist-item">No edits yet.</div>`);
+    }
+
+    window.restoreSnapshot = function(idx) {
+      const snap = historyStack[idx]?.snapshot;
+      if (!snap) return;
+      renderEntryRows(snap);
+      saveEntryData("Restored history snapshot");
+    };
+
+    function getEntrySnapshot() {
+      return [...rowsEl.querySelectorAll("tr")].map(tr => ({
+        date: tr.querySelector(".d").textContent,
+        wc: +tr.querySelector(".wc").value || 0,
+        ws: +tr.querySelector(".ws").value || 0,
+        mc: +tr.querySelector(".mc").value || 0,
+        ms: +tr.querySelector(".ms").value || 0
+      }));
+    }
+
+    function addEntryRow(dateStr, wc = 0, ws = 0, mc = 0, ms = 0, focus = false) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="d">${dateStr}</td>
+        <td><input type="number" class="wc" data-col="Workshop Cash" value="${wc}"></td>
+        <td><input type="number" class="ws" data-col="Workshop Shabka" value="${ws}"></td>
+        <td><input type="number" class="mc" data-col="Magsala Cash" value="${mc}"></td>
+        <td><input type="number" class="ms" data-col="Magsala Shabka" value="${ms}"></td>
+        <td class="total-cell wt">0</td>
+        <td class="total-cell mt">0</td>
+        <td class="total-cell gt">0</td>
+      `;
+      rowsEl.appendChild(tr);
+
+      tr.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("focus", () => {
+          beforeFocusVal = inp.value;
+          inp.select();
+        });
+        inp.addEventListener("input", () => {
+          recalcAll();
+          saveEntryData();
+        });
+        inp.addEventListener("change", () => {
+          if (beforeFocusVal !== null && beforeFocusVal !== inp.value) {
+            pushHistory(`${dateStr} ${inp.dataset.col}: ${beforeFocusVal} -> ${inp.value || "blank"}`, getEntrySnapshot());
+          }
+          beforeFocusVal = null;
+        });
+      });
+
+      if (focus) {
+        const first = tr.querySelector("input");
+        first.focus();
+        first.select();
+      }
+    }
+
+    function recalcEntry() {
+      let textOut = "", sWC = 0, sWS = 0, sMC = 0, sMS = 0, sWT = 0, sMT = 0, sGT = 0;
+      [...rowsEl.querySelectorAll("tr")].forEach(tr => {
+        const d = tr.querySelector(".d").textContent;
+        const wc = +tr.querySelector(".wc").value || 0;
+        const ws = +tr.querySelector(".ws").value || 0;
+        const mc = +tr.querySelector(".mc").value || 0;
+        const ms = +tr.querySelector(".ms").value || 0;
+        const wt = wc + ws, mt = mc + ms, gt = wt + mt;
+        tr.querySelector(".wt").textContent = wt;
+        tr.querySelector(".mt").textContent = mt;
+        tr.querySelector(".gt").textContent = gt;
+
+        const visible = matchesSelectedMonth(d);
+        tr.style.display = visible ? "" : "none";
+        if (!visible) return;
+
+        sWC += wc; sWS += ws; sMC += mc; sMS += ms; sWT += wt; sMT += mt; sGT += gt;
+        textOut += `${d}\tworkshop\tmagsala\ncash /\t${wc}\t${mc}\nshabka /\t${ws}\t${ms}\ntotal /\t${wt}\t${mt}\t= ${gt}\n\n`;
+      });
+      sumWC.textContent = sWC; sumWS.textContent = sWS; sumMC.textContent = sMC; sumMS.textContent = sMS;
+      sumWT.textContent = sWT; sumMT.textContent = sMT; sumGT.textContent = sGT;
+      cardCashTotal.textContent = sWC + sMC;
+      cardShabkaTotal.textContent = sWS + sMS;
+      cardGrandTotal.textContent = sGT;
+      previewEl.value = textOut.trim();
+    }
+
+    function saveEntryData(note = "") {
+      const data = getEntrySnapshot();
+      try {
+        localStorage.setItem(ENTRY_KEY, JSON.stringify(data));
+        statusMsg.textContent = (note ? note + " | " : "") + "Auto-saved at " + new Date().toLocaleTimeString();
+      } catch (e) {
+        statusMsg.textContent = "Browser storage blocked; use 1-Click Full Backup.";
+      }
+    }
+
+    function renderEntryRows(list) {
+      rowsEl.innerHTML = "";
+      list.forEach(r => addEntryRow(r.date, r.wc, r.ws, r.mc, r.ms, false));
+      refreshMonthOptions();
+      recalcAll();
+    }
+
+    function exportEntryCSV() {
+      const suffix = monthFilterEl.value === "ALL" ? "all-months" : monthFilterEl.value.replace("/", "-");
+      let csv = "Date,Workshop Cash,Workshop Shabka,Magsala Cash,Magsala Shabka,Workshop Total,Magsala Total,Grand Total\n";
+      [...rowsEl.querySelectorAll("tr")].forEach(tr => {
+        const d = tr.querySelector(".d").textContent;
+        if (!matchesSelectedMonth(d)) return;
+        csv += [
+          d,
+          +tr.querySelector(".wc").value || 0,
+          +tr.querySelector(".ws").value || 0,
+          +tr.querySelector(".mc").value || 0,
+          +tr.querySelector(".ms").value || 0,
+          tr.querySelector(".wt").textContent,
+          tr.querySelector(".mt").textContent,
+          tr.querySelector(".gt").textContent
+        ].join(",") + "\n";
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `workshop-magsala-${suffix}.csv`;
+      a.click();
+    }
+
+    function parseBankSms(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return null;
+
+      let dateStr = fmtDate(new Date());
+      let m = text.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+      if (m) {
+        dateStr = `${m[1].padStart(2,"0")}/${m[2].padStart(2,"0")}/${m[3]}`;
+      } else if ((m = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/))) {
+        dateStr = `${m[3]}/${m[2]}/${m[1]}`;
+      } else if ((m = text.match(/\b(\d{1,2})-(\d{1,2})-(\d{2})\b/))) {
+        dateStr = `${m[1].padStart(2,"0")}/${m[2].padStart(2,"0")}/20${m[3]}`;
+      }
+
+      const amtMatch =
+        text.match(/(?:SAR|SR|﷼)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i) ||
+        text.match(/([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:SAR|SR|﷼)/i) ||
+        text.match(/\b([0-9]+(?:\.[0-9]{1,2})?)\b/);
+      const amount = amtMatch ? (parseFloat(amtMatch[1].replace(/,/g, "")) || 0) : 0;
+
+      const lower = text.toLowerCase();
+      const isCash = /\b(cash|atm|withdraw|سحب)\b/.test(lower);
+      const cash = isCash ? amount : 0;
+      const shabka = isCash ? 0 : amount;
+
+      const section = lower.includes("magsala") || lower.includes("wash")
+        ? "Magsala"
+        : lower.includes("workshop") || lower.includes("auto") || lower.includes("spare")
+          ? "Workshop"
+          : "General";
+
+      const invMatch = text.match(/\b(?:INV|REF|AUTH|TXN)[-#:\s]*([A-Z0-9-]+)\b/i);
+      const invoice = invMatch ? invMatch[1] : "";
+      const note = text.replace(/\s+/g, " ").slice(0, 80);
+      const desc = invoice ? `SMS ${invoice}` : "Bank SMS Expense";
+
+      return { dateStr, section, desc, invoice, note, cash, shabka };
+    }
+
+    function renderProofCell(tr, proof) {
+      tr._proof = proof || null;
+      const box = tr.querySelector(".proof-wrap");
+      const name = proof?.name || "No file";
+      const hasPreview = Boolean(proof?.dataUrl);
+      const isImg = (proof?.type || "").startsWith("image/");
+
+      box.innerHTML = `
+        <input type="file" class="eproof" accept="image/*,application/pdf" style="width:165px;font-size:11px;">
+        <div class="proof-name" title="${name.replace(/"/g, "&quot;")}">${name}</div>
+        <div class="proof-actions">
+          ${hasPreview && isImg ? `<img class="proof-thumb" src="${proof.dataUrl}" title="Click to preview">` : ""}
+          ${hasPreview ? `<button type="button" class="link-btn viewProofBtn">View</button>` : ""}
+          ${proof ? `<button type="button" class="link-btn clrProofBtn" style="color:#ff7b72;">Remove</button>` : ""}
+        </div>
+      `;
+
+      const fileInp = box.querySelector(".eproof");
+      fileInp.addEventListener("change", () => {
+        const file = fileInp.files?.[0];
+        if (!file) return;
+
+        const baseMeta = { name: file.name, type: file.type || "", size: file.size || 0, dataUrl: "" };
+        if (file.size <= MAX_EMBED_BYTES) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            renderProofCell(tr, { ...baseMeta, dataUrl: String(reader.result || "") });
+            saveExpData();
+            expStatusMsg.textContent = `Attached ${file.name} with preview.`;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          renderProofCell(tr, baseMeta);
+          saveExpData();
+          expStatusMsg.textContent = `Saved file name "${file.name}" (too large for browser preview; keep PDF in Proofs folder).`;
+        }
+      });
+
+      box.querySelector(".proof-thumb")?.addEventListener("click", () => openProofModal(tr._proof));
+      box.querySelector(".viewProofBtn")?.addEventListener("click", () => openProofModal(tr._proof));
+      box.querySelector(".clrProofBtn")?.addEventListener("click", () => {
+        renderProofCell(tr, null);
+        saveExpData();
+      });
+    }
+
+    function addExpRow(date = fmtDate(new Date()), section = "Workshop", desc = "", invoice = "", note = "", cash = 0, shabka = 0, proof = null) {
+      const isoDate = ddmmyyyyToIso(date);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="date" class="ed" value="${isoDate}"></td>
+        <td>
+          <select class="es">
+            <option ${section==="Workshop"?"selected":""}>Workshop</option>
+            <option ${section==="Magsala"?"selected":""}>Magsala</option>
+            <option ${section==="General"?"selected":""}>General</option>
+          </select>
+        </td>
+        <td><input type="text" class="edesc" value="${desc}" placeholder="e.g. soap, tea, spare"></td>
+        <td><input type="text" class="einv" value="${invoice}" placeholder="INV-001"></td>
+        <td><input type="text" class="enote" value="${note}" placeholder="cash box / bank / slip"></td>
+        <td><div class="proof-wrap"></div></td>
+        <td><input type="number" class="ec" value="${cash}"></td>
+        <td><input type="number" class="esh" value="${shabka}"></td>
+        <td class="total-cell et">0</td>
+        <td><button class="danger delExpBtn" style="margin:0;padding:5px 9px;">X</button></td>
+      `;
+      expRowsEl.appendChild(tr);
+      renderProofCell(tr, proof);
+
+      tr.querySelectorAll("input:not(.eproof), select").forEach(el => {
+        el.addEventListener("input", () => {
+          if (el.classList.contains("ed")) refreshMonthOptions();
+          recalcAll();
+          saveExpData();
+        });
+        el.addEventListener("change", () => {
+          if (el.classList.contains("ed")) refreshMonthOptions();
+          recalcAll();
+          saveExpData();
+        });
+      });
+      tr.querySelector(".delExpBtn").addEventListener("click", () => {
+        tr.remove();
+        refreshMonthOptions();
+        recalcAll();
+        saveExpData();
+      });
+    }
+
+    function recalcExp() {
+      let cSum = 0, shSum = 0, tSum = 0;
+      [...expRowsEl.querySelectorAll("tr")].forEach(tr => {
+        const d = tr.querySelector(".ed").value;
+        const c = +tr.querySelector(".ec").value || 0;
+        const sh = +tr.querySelector(".esh").value || 0;
+        const t = c + sh;
+        tr.querySelector(".et").textContent = t;
+
+        const visible = matchesSelectedMonth(d);
+        tr.style.display = visible ? "" : "none";
+        if (!visible) return;
+
+        cSum += c; shSum += sh; tSum += t;
+      });
+      expCashSum.textContent = expFootCash.textContent = cSum;
+      expShabkaSum.textContent = expFootShabka.textContent = shSum;
+      expTotalSum.textContent = expFootTotal.textContent = tSum;
+      cardKharchaTotal.textContent = tSum;
+    }
+
+    function saveExpData() {
+      const data = [...expRowsEl.querySelectorAll("tr")].map(tr => ({
+        date: isoToDdmmyyyy(tr.querySelector(".ed").value),
+        section: tr.querySelector(".es").value,
+        desc: tr.querySelector(".edesc").value,
+        invoice: tr.querySelector(".einv").value,
+        note: tr.querySelector(".enote").value,
+        proof: tr._proof || null,
+        cash: +tr.querySelector(".ec").value || 0,
+        shabka: +tr.querySelector(".esh").value || 0
+      }));
+      try {
+        localStorage.setItem(EXP_KEY, JSON.stringify(data));
+      } catch (e) {
+        const slim = data.map(item => ({
+          ...item,
+          proof: item.proof ? { name: item.proof.name, type: item.proof.type, size: item.proof.size, dataUrl: "" } : null
+        }));
+        try {
+          localStorage.setItem(EXP_KEY, JSON.stringify(slim));
+          expStatusMsg.textContent = "Storage full for previews; kept file names/records safely.";
+        } catch (e2) {}
+      }
+    }
+
+    // KHAATA LEDGERS
+    function buildKhaataPanels() {
+      const savedPhones = loadKhaataPhones();
+      khaataPanelsContainer.innerHTML = KHAATA_ACCOUNTS.map(acc => `
+        <div id="${acc.id}" class="panel">
+          <h2>Khaata — ${acc.label}</h2>
+          <div class="summary-cards">
+            <div class="card"><div class="card-label">Total Udhar / Bill (Debit)</div><div class="card-val exp" id="${acc.id}_debit">0</div></div>
+            <div class="card"><div class="card-label">Total Wapsi / Jama (Credit)</div><div class="card-val" id="${acc.id}_credit">0</div></div>
+            <div class="card"><div class="card-label">Remaining Balance</div><div class="card-val" id="${acc.id}_bal">0</div></div>
+          </div>
+          <div class="controls">
+            <button class="primary" id="${acc.id}_add">+ Add Entry</button>
+            <label class="toggle">
+              WhatsApp #:
+              <input type="text" class="wa-phone" id="${acc.id}_phone" placeholder="9665XXXXXXXX" value="${(savedPhones[acc.id] || "").replace(/"/g, "&quot;")}">
+            </label>
+            <button class="secondary" id="${acc.id}_copyWa">Copy WhatsApp Text</button>
+            <button class="whatsapp" id="${acc.id}_sendWa">Send WhatsApp</button>
+            <button class="success" id="${acc.id}_csv">Export CSV</button>
+            <button class="danger" id="${acc.id}_clear">Clear Khaata</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description / Note</th>
+                <th>Ref / Slip #</th>
+                <th>Udhar / Bill (Debit)</th>
+                <th>Wapsi / Jama (Credit)</th>
+                <th>Running Balance</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="${acc.id}_rows"></tbody>
+            <tfoot>
+              <tr class="grand-row">
+                <td colspan="3">TOTAL</td>
+                <td id="${acc.id}_footDebit" class="debit-cell">0</td>
+                <td id="${acc.id}_footCredit" class="total-cell">0</td>
+                <td id="${acc.id}_footBal" class="total-cell">0</td>
+                <td>-</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="status" id="${acc.id}_status">Sirf ${acc.label} ka statement copy ya WhatsApp par open hota hai.</div>
+        </div>
+      `).join("");
+
+      KHAATA_ACCOUNTS.forEach(acc => {
+        const tbody = document.getElementById(`${acc.id}_rows`);
+        const phoneInp = document.getElementById(`${acc.id}_phone`);
+        const kStatus = document.getElementById(`${acc.id}_status`);
+
+        phoneInp.addEventListener("input", () => saveKhaataPhone(acc, phoneInp.value));
+
+        document.getElementById(`${acc.id}_copyWa`).onclick = () => {
+          const text = buildKhaataStatementText(acc);
+          copyTextToClipboard(text, kStatus, `${acc.label} ka WhatsApp statement copy ho gaya.`);
+        };
+
+        document.getElementById(`${acc.id}_sendWa`).onclick = () => {
+          const text = buildKhaataStatementText(acc);
+          const phone = normalizeWhatsAppPhone(phoneInp.value);
+          copyTextToClipboard(text, kStatus, `${acc.label} ka statement copy hua; WhatsApp khul raha hai.`);
+          const url = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+            : `https://wa.me/?text=${encodeURIComponent(text)}`;
+          window.open(url, "_blank", "noopener,noreferrer");
+        };
+
+        document.getElementById(`${acc.id}_add`).onclick = () => {
+          const defaultDate = monthFilterEl.value !== "ALL" ? `01/${monthFilterEl.value}` : fmtDate(new Date());
+          addKhaataRow(acc, defaultDate);
+          refreshMonthOptions();
+          recalcKhaata(acc);
+          saveKhaataData(acc);
+        };
+        document.getElementById(`${acc.id}_csv`).onclick = () => {
+          const suffix = monthFilterEl.value === "ALL" ? "all-months" : monthFilterEl.value.replace("/", "-");
+          let csv = "Date,Description,Ref/Slip,Debit (Udhar),Credit (Wapsi),Running Balance\n";
+          [...tbody.querySelectorAll("tr")].forEach(tr => {
+            const iso = tr.querySelector(".kd").value;
+            if (!matchesSelectedMonth(iso)) return;
+            csv += [
+              `"${isoToDdmmyyyy(iso)}"`,
+              `"${tr.querySelector(".kdesc").value.replace(/"/g, '""')}"`,
+              `"${tr.querySelector(".kinv").value.replace(/"/g, '""')}"`,
+              +tr.querySelector(".kdr").value || 0,
+              +tr.querySelector(".kcr").value || 0,
+              tr.querySelector(".kbal").textContent
+            ].join(",") + "\n";
+          });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+          a.download = `khaata-${acc.slug}-${suffix}.csv`;
+          a.click();
+        };
+        document.getElementById(`${acc.id}_clear`).onclick = () => {
+          if (!confirm(`Clear all entries for ${acc.label}?`)) return;
+          tbody.innerHTML = "";
+          refreshMonthOptions();
+          recalcKhaata(acc);
+          saveKhaataData(acc);
+        };
+
+        try {
+          const raw = localStorage.getItem(acc.key);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (Array.isArray(parsed) && parsed.length) {
+            parsed.forEach(r => addKhaataRow(acc, r.date, r.desc, r.ref, r.debit, r.credit));
+          }
+        } catch (e) {}
+        recalcKhaata(acc);
+      });
+    }
+
+    function addKhaataRow(acc, date = fmtDate(new Date()), desc = "", ref = "", debit = 0, credit = 0) {
+      const tbody = document.getElementById(`${acc.id}_rows`);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="date" class="kd" value="${ddmmyyyyToIso(date)}"></td>
+        <td><input type="text" class="kdesc" value="${desc}" placeholder="work / bill / payment"></td>
+        <td><input type="text" class="kinv" value="${ref}" placeholder="slip #"></td>
+        <td><input type="number" class="kdr" value="${debit}"></td>
+        <td><input type="number" class="kcr" value="${credit}"></td>
+        <td class="total-cell kbal">0</td>
+        <td><button class="danger delKBtn" style="margin:0;padding:5px 9px;">X</button></td>
+      `;
+      tbody.appendChild(tr);
+
+      tr.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          if (inp.classList.contains("kd")) refreshMonthOptions();
+          recalcKhaata(acc);
+          saveKhaataData(acc);
+        });
+        inp.addEventListener("change", () => {
+          if (inp.classList.contains("kd")) refreshMonthOptions();
+          recalcKhaata(acc);
+          saveKhaataData(acc);
+        });
+      });
+      tr.querySelector(".delKBtn").addEventListener("click", () => {
+        tr.remove();
+        refreshMonthOptions();
+        recalcKhaata(acc);
+        saveKhaataData(acc);
+      });
+    }
+
+    function recalcKhaata(acc) {
+      const tbody = document.getElementById(`${acc.id}_rows`);
+      if (!tbody) return;
+      let running = 0, drSum = 0, crSum = 0;
+
+      [...tbody.querySelectorAll("tr")].forEach(tr => {
+        const iso = tr.querySelector(".kd").value;
+        const dr = +tr.querySelector(".kdr").value || 0;
+        const cr = +tr.querySelector(".kcr").value || 0;
+        running += dr - cr;
+        tr.querySelector(".kbal").textContent = running;
+
+        const visible = matchesSelectedMonth(iso);
+        tr.style.display = visible ? "" : "none";
+        if (!visible) return;
+
+        drSum += dr;
+        crSum += cr;
+      });
+
+      const bal = monthFilterEl.value === "ALL" ? running : (drSum - crSum);
+      document.getElementById(`${acc.id}_debit`).textContent = drSum;
+      document.getElementById(`${acc.id}_credit`).textContent = crSum;
+      document.getElementById(`${acc.id}_bal`).textContent = bal;
+      document.getElementById(`${acc.id}_footDebit`).textContent = drSum;
+      document.getElementById(`${acc.id}_footCredit`).textContent = crSum;
+      document.getElementById(`${acc.id}_footBal`).textContent = bal;
+    }
+
+    function saveKhaataData(acc) {
+      const tbody = document.getElementById(`${acc.id}_rows`);
+      const data = [...tbody.querySelectorAll("tr")].map(tr => ({
+        date: isoToDdmmyyyy(tr.querySelector(".kd").value),
+        desc: tr.querySelector(".kdesc").value,
+        ref: tr.querySelector(".kinv").value,
+        debit: +tr.querySelector(".kdr").value || 0,
+        credit: +tr.querySelector(".kcr").value || 0
+      }));
+      try { localStorage.setItem(acc.key, JSON.stringify(data)); } catch (e) {}
+    }
+
+    // LABOUR ADVANCE / SALARY LEDGER
+    function refreshLabourFilterOptions() {
+      const prev = labourFilterEl.value || "ALL";
+      const names = [...new Set(
+        [...labRowsEl.querySelectorAll("tr")]
+          .map(tr => tr.querySelector(".lname").value.trim())
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b));
+
+      labourFilterEl.innerHTML = `<option value="ALL">All Labour</option>` +
+        names.map(n => `<option value="${n.replace(/"/g, "&quot;")}">${n}</option>`).join("");
+      labourFilterEl.value = names.includes(prev) ? prev : "ALL";
+    }
+
+    function addLabourRow(date = fmtDate(new Date()), name = "", type = "Advance", note = "", reminder = "", adv = 0, cut = 0, paid = 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="date" class="ld" value="${ddmmyyyyToIso(date)}"></td>
+        <td><input type="text" class="lname" value="${name}" placeholder="e.g. Ali / Tariq"></td>
+        <td>
+          <select class="ltype">
+            <option ${type==="Advance"?"selected":""}>Advance</option>
+            <option ${type==="Salary Cut"?"selected":""}>Salary Cut</option>
+            <option ${type==="Salary Paid"?"selected":""}>Salary Paid</option>
+          </select>
+        </td>
+        <td><input type="text" class="lnote" value="${note}" placeholder="yaad-dahani / reason"></td>
+        <td><input type="date" class="lrem" value="${reminder ? ddmmyyyyToIso(reminder) : ""}"></td>
+        <td><input type="number" class="ladv" value="${adv}"></td>
+        <td><input type="number" class="lcut" value="${cut}"></td>
+        <td><input type="number" class="lpaid" value="${paid}"></td>
+        <td class="debit-cell lbal">0</td>
+        <td><button class="danger delLabBtn" style="margin:0;padding:5px 9px;">X</button></td>
+      `;
+      labRowsEl.appendChild(tr);
+
+      tr.querySelectorAll("input, select").forEach(el => {
+        el.addEventListener("input", () => {
+          if (el.classList.contains("ld")) refreshMonthOptions();
+          if (el.classList.contains("lname")) refreshLabourFilterOptions();
+          recalcLabour();
+          saveLabourData();
+        });
+        el.addEventListener("change", () => {
+          if (el.classList.contains("ld")) refreshMonthOptions();
+          if (el.classList.contains("lname")) refreshLabourFilterOptions();
+          recalcLabour();
+          saveLabourData();
+        });
+      });
+
+      tr.querySelector(".delLabBtn").addEventListener("click", () => {
+        tr.remove();
+        refreshMonthOptions();
+        refreshLabourFilterOptions();
+        recalcLabour();
+        saveLabourData();
+      });
+    }
+
+    function recalcLabour() {
+      const perPersonRunning = {};
+      let advSum = 0, cutSum = 0, paidSum = 0;
+      const selectedLab = labourFilterEl.value || "ALL";
+
+      [...labRowsEl.querySelectorAll("tr")].forEach(tr => {
+        const iso = tr.querySelector(".ld").value;
+        const name = (tr.querySelector(".lname").value || "Unnamed").trim() || "Unnamed";
+        const adv = +tr.querySelector(".ladv").value || 0;
+        const cut = +tr.querySelector(".lcut").value || 0;
+        const paid = +tr.querySelector(".lpaid").value || 0;
+
+        perPersonRunning[name] = (perPersonRunning[name] || 0) + adv - cut;
+        const balCell = tr.querySelector(".lbal");
+        balCell.textContent = perPersonRunning[name];
+        balCell.className = perPersonRunning[name] > 0 ? "debit-cell lbal" : "total-cell lbal";
+
+        const monthOk = matchesSelectedMonth(iso);
+        const labOk = selectedLab === "ALL" || name === selectedLab;
+        const visible = monthOk && labOk;
+        tr.style.display = visible ? "" : "none";
+        if (!visible) return;
+
+        advSum += adv;
+        cutSum += cut;
+        paidSum += paid;
+      });
+
+      const pending = selectedLab === "ALL"
+        ? Object.values(perPersonRunning).reduce((a, b) => a + b, 0)
+        : (perPersonRunning[selectedLab] || 0);
+
+      labAdvSum.textContent = advSum;
+      labCutSum.textContent = cutSum;
+      labPendingSum.textContent = pending;
+      labPaidSum.textContent = paidSum;
+      labFootAdv.textContent = advSum;
+      labFootCut.textContent = cutSum;
+      labFootPaid.textContent = paidSum;
+      labFootBal.textContent = pending;
+    }
+
+    function saveLabourData() {
+      const data = [...labRowsEl.querySelectorAll("tr")].map(tr => ({
+        date: isoToDdmmyyyy(tr.querySelector(".ld").value),
+        name: tr.querySelector(".lname").value.trim(),
+        type: tr.querySelector(".ltype").value,
+        note: tr.querySelector(".lnote").value,
+        reminder: tr.querySelector(".lrem").value ? isoToDdmmyyyy(tr.querySelector(".lrem").value) : "",
+        adv: +tr.querySelector(".ladv").value || 0,
+        cut: +tr.querySelector(".lcut").value || 0,
+        paid: +tr.querySelector(".lpaid").value || 0
+      }));
+      try { localStorage.setItem(LAB_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function recalcAll() {
+      recalcEntry();
+      recalcExp();
+      const net = (+cardGrandTotal.textContent || 0) - (+cardKharchaTotal.textContent || 0);
+      cardNetTotal.textContent = net;
+      expNetProfit.textContent = net;
+      KHAATA_ACCOUNTS.forEach(recalcKhaata);
+      recalcLabour();
+    }
+
+    monthFilterEl.addEventListener("change", recalcAll);
+    labourFilterEl.addEventListener("change", recalcLabour);
+
+    addLabBtn.onclick = () => {
+      const defaultDate = monthFilterEl.value !== "ALL" ? `01/${monthFilterEl.value}` : fmtDate(new Date());
+      const defaultName = labourFilterEl.value !== "ALL" ? labourFilterEl.value : "";
+      addLabourRow(defaultDate, defaultName);
+      refreshMonthOptions();
+      refreshLabourFilterOptions();
+      recalcLabour();
+      saveLabourData();
+    };
+
+    labCsvBtn.onclick = () => {
+      const suffix = monthFilterEl.value === "ALL" ? "all-months" : monthFilterEl.value.replace("/", "-");
+      const labSuffix = labourFilterEl.value === "ALL" ? "all-labour" : labourFilterEl.value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      let csv = "Date,Labour Name,Type,Yaad-dahani/Note,Reminder Date,Advance/Udhar,Salary Cut,Salary Paid,Pending Balance\n";
+      [...labRowsEl.querySelectorAll("tr")].forEach(tr => {
+        if (tr.style.display === "none") return;
+        csv += [
+          `"${isoToDdmmyyyy(tr.querySelector(".ld").value)}"`,
+          `"${tr.querySelector(".lname").value.replace(/"/g, '""')}"`,
+          tr.querySelector(".ltype").value,
+          `"${tr.querySelector(".lnote").value.replace(/"/g, '""')}"`,
+          `"${tr.querySelector(".lrem").value ? isoToDdmmyyyy(tr.querySelector(".lrem").value) : ""}"`,
+          +tr.querySelector(".ladv").value || 0,
+          +tr.querySelector(".lcut").value || 0,
+          +tr.querySelector(".lpaid").value || 0,
+          tr.querySelector(".lbal").textContent
+        ].join(",") + "\n";
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `labour-${labSuffix}-${suffix}.csv`;
+      a.click();
+    };
+
+    clearLabBtn.onclick = () => {
+      if (!confirm("Clear all Labour Advance / Salary records?")) return;
+      labRowsEl.innerHTML = "";
+      refreshMonthOptions();
+      refreshLabourFilterOptions();
+      recalcLabour();
+      saveLabourData();
+    };
+
+    parseSmsBtn.onclick = () => {
+      const parsed = parseBankSms(smsInput.value);
+      if (!parsed) {
+        expStatusMsg.textContent = "Pehle bank SMS paste karein.";
+        return;
+      }
+      addExpRow(parsed.dateStr, parsed.section, parsed.desc, parsed.invoice, parsed.note, parsed.cash, parsed.shabka, null);
+      refreshMonthOptions();
+      recalcAll();
+      saveExpData();
+      expStatusMsg.textContent = `Added from SMS: ${parsed.dateStr} | Cash ${parsed.cash} | Shabka ${parsed.shabka}`;
+    };
+
+    clearSmsBtn.onclick = () => { smsInput.value = ""; };
+
+    addBtn.onclick = () => {
+      const nextDate = getNextDateStr();
+      const nextMonth = extractMonthKey(nextDate);
+      if (monthFilterEl.value !== "ALL" && nextMonth && monthFilterEl.value !== nextMonth) {
+        monthFilterEl.value = "ALL";
+      }
+      saveEntryData("Saved previous day");
+      pushHistory("Added next day", getEntrySnapshot());
+      addEntryRow(nextDate, 0, 0, 0, 0, true);
+      refreshMonthOptions();
+      recalcAll();
+      saveEntryData("Added next day");
+      if (autoCsvToggle.checked) exportEntryCSV();
+    };
+
+    undoBtn.onclick = () => {
+      if (historyStack.length > 0) restoreSnapshot(0);
+    };
+
+    restoreBtn.onclick = () => {
+      pushHistory("Before loading 18-25 Oct", getEntrySnapshot());
+      renderEntryRows(SAMPLE_DATA);
+      saveEntryData("Loaded 18-25 Oct data");
+    };
+
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(previewEl.value);
+      statusMsg.textContent = "Copied Notepad format!";
+    };
+
+    csvBtn.onclick = exportEntryCSV;
+
+    clearBtn.onclick = () => {
+      if (!confirm("Clear all Daily Entry data?")) return;
+      pushHistory("Before Clear All", getEntrySnapshot());
+      renderEntryRows([{ date: "26/10/2026", wc: 0, ws: 0, mc: 0, ms: 0 }]);
+      saveEntryData("Cleared");
+    };
+
+    addExpBtn.onclick = () => {
+      const defaultDate = monthFilterEl.value !== "ALL"
+        ? `01/${monthFilterEl.value}`
+        : fmtDate(new Date());
+      addExpRow(defaultDate);
+      refreshMonthOptions();
+      recalcAll();
+      saveExpData();
+    };
+
+    expCsvBtn.onclick = () => {
+      const suffix = monthFilterEl.value === "ALL" ? "all-months" : monthFilterEl.value.replace("/", "-");
+      let csv = "Date,Section,Description,Receipt/Invoice,Payment Note,Proof File,Cash,Shabka,Total\n";
+      [...expRowsEl.querySelectorAll("tr")].forEach(tr => {
+        const d = isoToDdmmyyyy(tr.querySelector(".ed").value);
+        if (!matchesSelectedMonth(tr.querySelector(".ed").value)) return;
+        const proofName = tr._proof?.name || "";
+        csv += [
+          `"${d}"`,
+          tr.querySelector(".es").value,
+          `"${tr.querySelector(".edesc").value.replace(/"/g, '""')}"`,
+          `"${tr.querySelector(".einv").value.replace(/"/g, '""')}"`,
+          `"${tr.querySelector(".enote").value.replace(/"/g, '""')}"`,
+          `"${proofName.replace(/"/g, '""')}"`,
+          +tr.querySelector(".ec").value || 0,
+          +tr.querySelector(".esh").value || 0,
+          tr.querySelector(".et").textContent
+        ].join(",") + "\n";
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `kharcha-${suffix}.csv`;
+      a.click();
+    };
+
+    clearExpBtn.onclick = () => {
+      if (!confirm("Clear all Kharcha rows?")) return;
+      expRowsEl.innerHTML = "";
+      refreshMonthOptions();
+      recalcAll();
+      saveExpData();
+    };
+
+    document.addEventListener("keydown", e => {
+      if (e.altKey && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        addBtn.click();
+      } else if (e.ctrlKey && e.key.toLowerCase() === "z" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        undoBtn.click();
+      }
+    });
+
+    try {
+      const hRaw = localStorage.getItem(HIST_KEY);
+      if (hRaw) historyStack = JSON.parse(hRaw) || [];
+    } catch (e) {}
+    renderHistory();
+
+    try {
+      const eRaw = localStorage.getItem(EXP_KEY);
+      const eParsed = eRaw ? JSON.parse(eRaw) : null;
+      if (Array.isArray(eParsed) && eParsed.length) {
+        eParsed.forEach(x => addExpRow(x.date, x.section, x.desc, x.invoice || "", x.note || "", x.cash, x.shabka, x.proof || null));
+      } else {
+        addExpRow("29/12/2026", "Workshop", "Sample kharcha", "INV-001", "cash box / bank / slip", 0, 0, null);
+      }
+    } catch (e) {
+      addExpRow("29/12/2026", "Workshop", "Sample kharcha", "INV-001", "cash box / bank / slip", 0, 0, null);
+    }
+
+    buildKhaataPanels();
+
+    try {
+      const lRaw = localStorage.getItem(LAB_KEY);
+      const lParsed = lRaw ? JSON.parse(lRaw) : null;
+      if (Array.isArray(lParsed) && lParsed.length) {
+        lParsed.forEach(r => addLabourRow(r.date, r.name, r.type, r.note, r.reminder, r.adv, r.cut, r.paid));
+      }
+    } catch (e) {}
+    refreshLabourFilterOptions();
+    recalcLabour();
+
+    try {
+      const raw = localStorage.getItem(ENTRY_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      renderEntryRows(Array.isArray(parsed) && parsed.length ? parsed : SAMPLE_DATA);
+    } catch (e) {
+      renderEntryRows(SAMPLE_DATA);
+    }
+  </script>
+<!-- === CLOUD SYNC BAR === -->
+<div id="cloudSyncBar" style="position:fixed;bottom:14px;right:14px;z-index:9999;background:#22262e;border:1px solid #30363d;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 6px 20px rgba(0,0,0,0.45);font-family:Consolas,monospace;font-size:12px;color:#e6edf3;">
+  <strong style="color:#58a6ff;">Cloud Sync</strong>
+  <button type="button" id="csPushBtn" style="background:#238636;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:600;">Push Now</button>
+  <button type="button" id="csPullBtn" style="background:#1f6feb;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:600;">Pull Fresh</button>
+  <span id="csStatus" style="color:#8b949e;min-width:90px;">Ready</span>
+</div>
+
+<script>
+(function () {
+  const SYNC_URL = "https://script.google.com/macros/s/AKfycbyen__xJ1VLHe_jR_hF9qvAX-Q2k0vWeemxWDmffPeaiJ35VGzk520m7zCm4qEwLZwUxQ/exec";
+  const statusEl = document.getElementById("csStatus");
+  const setStatus = (msg, color) => {
+    statusEl.textContent = msg;
+    statusEl.style.color = color || "#8b949e";
+  };
+
+  function collectLocalStorage() {
+    const out = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const raw = localStorage.getItem(k);
+      try { out[k] = JSON.parse(raw); } catch (e) { out[k] = raw; }
+    }
+    return out;
+  }
+
+  document.getElementById("csPushBtn").addEventListener("click", async () => {
+    setStatus("Pushing...", "#d29922");
+    try {
+      const payload = { data: collectLocalStorage() };
+      const res = await fetch(SYNC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        setStatus("Saved ✓", "#3fb950");
+      } else {
+        setStatus("Error", "#f85149");
+      }
+    } catch (err) {
+      setStatus("Failed (use https)", "#f85149");
+    }
+  });
+
+  document.getElementById("csPullBtn").addEventListener("click", async () => {
+    setStatus("Pulling...", "#d29922");
+    try {
+      const res = await fetch(SYNC_URL);
+      const json = await res.json();
+      if (json && json.ok && json.data) {
+        Object.keys(json.data).forEach(k => {
+          const val = json.data[k];
+          localStorage.setItem(k, typeof val === "string" ? val : JSON.stringify(val));
+        });
+        setStatus("Loaded ✓", "#3fb950");
+        setTimeout(() => location.reload(), 400);
+      } else {
+        setStatus("No data", "#f85149");
+      }
+    } catch (err) {
+      setStatus("Failed (use https)", "#f85149");
+    }
+  });
+})();
+</script>
+<!-- === /CLOUD SYNC BAR === -->
+</body>
+</html>
